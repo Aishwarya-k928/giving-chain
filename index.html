@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Giving Chain - A Christmas of Giving</title>
+    
+<script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the enhanced Christmas aesthetic and typography */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Mountains+of+Christmas:wght@400;700&display=swap');
+        
+        :root {
+            --color-red: #B91C1C; /* Darker, sophisticated Red */
+            --color-green: #059669; /* Forest Green */
+            --color-gold: #FCD34D; /* Muted Gold */
+            --color-cream: #FFFBEB; /* Creamy White */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-cream); 
+            color: #374151; /* Dark Gray for text */
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Festive header background & logo */
+        .header-bg {
+            background-color: var(--color-red); 
+            border-bottom: 4px solid var(--color-gold);
+        }
+        .header-bg .logo {
+            font-family: 'Mountains of Christmas', cursive;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        /* General Card Style */
+        .card {
+            background-color: white;
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s ease-in-out;
+            border-radius: 1rem;
+            border: 1px solid #F3F4F6;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px -8px rgba(0, 0, 0, 0.1), 0 6px 8px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Primary Button (CTA) */
+        .btn-primary {
+            background-color: var(--color-red);
+            color: white;
+            box-shadow: 0 4px 15px rgba(185, 28, 28, 0.4);
+        }
+        .btn-primary:hover {
+            background-color: #991B1B;
+            transform: translateY(-1px) scale(1.01);
+            box-shadow: 0 6px 20px rgba(185, 28, 28, 0.6);
+        }
+        
+        /* Secondary/Outline Button */
+        .btn-secondary-outline {
+            border: 2px solid var(--color-red);
+            color: var(--color-red);
+            background-color: transparent;
+            transition: all 0.2s ease;
+        }
+        .btn-secondary-outline:hover {
+            background-color: var(--color-red);
+            color: white;
+        }
+
+
+        /* Form Section - Gift Box Aesthetic */
+        #donation-form-container {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2); /* Light red gradient */
+            border: 5px solid var(--color-red);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        #donation-form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 100%;
+            background-color: var(--color-gold);
+            z-index: 0;
+        }
+        #donation-form-container::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 30px;
+            background-color: var(--color-gold);
+            z-index: 0;
+        }
+
+        /* Snow effect */
+        .snow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .snowflake {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10%); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(100%); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    
+<div class="snow" aria-hidden="true"></div>
+
+    
+<header class="header-bg text-white shadow-xl sticky top-0 z-20">
+        <div class="container mx-auto p-4 flex justify-between items-center max-w-7xl">
+            <div class="text-3xl md:text-4xl font-extrabold tracking-wider logo">The Giving Chain <span class="text-yellow-300 text-2xl">🎁</span></div>
+            
+            <div id="auth-area" class="flex items-center space-x-3">
+                <!-- Authentication status will be injected here -->
+                <span class="text-sm font-semibold">Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    
+<main class="flex-grow container mx-auto p-4 sm:p-8 max-w-7xl">
+        
+        <!-- HERO SECTION -->
+        <section class="text-center mb-16 pt-8 pb-10">
+            <h1 class="text-6xl sm:text-7xl font-extrabold text-red-700 mb-4 font-['Mountains_of_Christmas'] leading-tight">
+                A Christmas of Shared Joy
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-600 max-w-4xl mx-auto mb-6 font-semibold">
+                This holiday season, turn your unused items into magical moments. Connect your generosity with those who need warmth and cheer the most.
+            </p>
+            
+            <button id="join-us-btn" class="btn-primary text-xl px-10 py-3 mt-4 hover:shadow-2xl transition duration-300">
+                Explore Events & Volunteer!
+            </button>
+            
+            <p id="user-id-display" class="mt-4 text-xs text-gray-400">User ID: N/A</p>
+        </section>
+
+        
+        <!-- DONATION CATEGORIES SECTION -->
+        <section class="mb-20">
+            <h2 class="text-4xl font-bold text-center text-green-700 mb-12 font-['Mountains_of_Christmas']">
+                What Can You Share?
+            </h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
+                
+                <div class="card p-6 text-center hover:border-red-400 hover:border-2">
+                    <div class="text-5xl mb-3">👟</div>
+                    <h3 class="text-lg font-extrabold mb-1 text-red-700">Footwear & Gear</h3>
+                    <p class="text-sm text-gray-500">Shoes, Handbags, Scarves, Hats, Gloves.</p>
+                </div>
+
+                <div class="card p-6 text-center hover:border-green-400 hover:border-2">
+                    <div class="text-5xl mb-3">📚</div>
+                    <h3 class="text-lg font-extrabold mb-1 text-green-700">Media & Books</h3>
+                    <p class="text-sm text-gray-500">Books, Vinyl, DVDs, Board Games (complete).</p>
+                </div>
+
+                <div class="card p-6 text-center hover:border-yellow-400 hover:border-2">
+                    <div class="text-5xl mb-3">🏠</div>
+                    <h3 class="text-lg font-extrabold mb-1 text-yellow-700">Home Essentials</h3>
+                    <p class="text-sm text-gray-500">Linens, Kitchenware, Small Appliances.</p>
+                </div>
+
+                <div class="card p-6 text-center hover:border-red-400 hover:border-2">
+                    <div class="text-5xl mb-3">🧸</div>
+                    <h3 class="text-lg font-extrabold mb-1 text-red-700">Kids' Toys & Games</h3>
+                    <p class="text-sm text-gray-500">Gently used, high-quality, and complete sets.</p>
+                </div>
+            </div>
+        </section>
+        
+        
+        <!-- DONATION FORM SECTION (The Gift Box) -->
+        <section id="donation-section" class="mt-16 max-w-3xl mx-auto z-10 relative">
+            <div id="donation-form-container" class="p-8 md:p-12 rounded-2xl">
+                <h2 class="text-4xl font-bold mb-8 text-red-800 text-center relative z-10 font-['Mountains_of_Christmas']">
+                    List Your Generous Gift! <span class="ml-2">🎀</span>
+                </h2>
+                <form id="donation-form" class="space-y-6 relative z-10">
+                    <div>
+                        <label for="item-name" class="block text-base font-semibold text-gray-700 mb-2">Gift Name</label>
+                        <input type="text" id="item-name" required class="block w-full rounded-lg border-gray-300 shadow-sm focus:ring-green-500 focus:border-green-500 p-3">
+                    </div>
+                    <div>
+                        <label for="category" class="block text-base font-semibold text-gray-700 mb-2">Category</label>
+                        <select id="category" required class="block w-full rounded-lg border-gray-300 shadow-sm focus:ring-green-500 focus:border-green-500 p-3 bg-white">
+                            <option value="">Select a Category</option>
+                            <option value="shoes_accessories">Shoes & Accessories</option>
+                            <option value="media_games">Books, Media, & Games</option>
+                            <option value="homewares">Homewares</option>
+                            <option value="toys">Toys & Games</option>
+                            <option value="christmas_specials">Christmas Specials (Wishlist)</option> 
+                        </select>
+                    </div>
+                    <div>
+                        <label for="description" class="block text-base font-semibold text-gray-700 mb-2">Description / Condition</label>
+                        <textarea id="description" rows="4" required class="block w-full rounded-lg border-gray-300 shadow-sm focus:ring-green-500 focus:border-green-500 p-3"></textarea>
+                    </div>
+                    <button type="submit" id="submit-btn" class="btn-primary w-full text-xl py-3 rounded-full">
+                        Spread Christmas Cheer!
+                    </button>
+                    <p id="form-message" class="text-center text-sm mt-3 font-semibold hidden"></p>
+                </form>
+            </div>
+        </section>
+
+        
+        <!-- COMMUNITY EVENTS SECTION -->
+        <section id="community-section" class="mt-24 p-8 bg-white rounded-xl shadow-2xl border-t-8 border-green-500">
+            <h2 class="text-4xl font-bold text-red-800 mb-10 text-center font-['Mountains_of_Christmas']">
+                🌟 Get Involved: Community Cheer Events 🤝
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                
+                <div class="p-6 rounded-xl border border-gray-100 shadow-md transition duration-300 hover:shadow-lg hover:bg-green-50">
+                    <span class="text-5xl block mb-3">🎤</span>
+                    <h3 class="font-bold text-xl text-green-700 mb-1">Carols & Cocoa Drive</h3>
+                    <p class="text-sm font-bold text-red-500">Dec 10th | 6:00 PM</p>
+                    <p class="text-sm text-gray-600 mt-2">Bring a packaged gift and enjoy festive carols. All donations benefit local families.</p>
+                </div>
+                
+                <div class="p-6 rounded-xl border border-gray-100 shadow-md transition duration-300 hover:shadow-lg hover:bg-yellow-50">
+                    <span class="text-5xl block mb-3">🛍️</span>
+                    <h3 class="font-bold text-xl text-green-700 mb-1">The Giving Chain Market</h3>
+                    <p class="text-sm font-bold text-red-500">Dec 17th | 10:00 AM - 2:00 PM</p>
+                    <p class="text-sm text-gray-600 mt-2">Meet donors and recipients in person for safe, direct item exchanges.</p>
+                </div>
+                
+                <div class="p-6 rounded-xl border border-gray-100 shadow-md transition duration-300 hover:shadow-lg hover:bg-red-50">
+                    <span class="text-5xl block mb-3">☕</span>
+                    <h3 class="font-bold text-xl text-green-700 mb-1">Volunteer Coffee Morning</h3>
+                    <p class="text-sm font-bold text-red-500">Dec 20th | 9:00 AM</p>
+                    <p class="text-sm text-gray-600 mt-2">Discuss volunteer opportunities and planning for next year's outreach.</p>
+                </div>
+            </div>
+        </section>
+
+        
+        <!-- TESTIMONIALS SECTION -->
+        <section class="mt-24 p-8 bg-red-50 rounded-xl shadow-inner border-t-8 border-b-8 border-red-500">
+            <h2 class="text-4xl font-bold text-green-800 mb-10 text-center font-['Mountains_of_Christmas']">
+                The Joy of Giving and Receiving
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                
+                <div class="bg-white p-8 rounded-xl shadow-lg border-l-4 border-yellow-500">
+                    <p class="text-4xl mb-4 text-red-500 font-serif">“</p>
+                    <p class="italic text-gray-700 mb-6 leading-relaxed">"Listing my children's old toys was so easy. Knowing they will bring smiles to another family this Christmas is the best feeling. It truly completed our holiday season!"</p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-lg font-bold text-red-500 mr-4 border-2 border-red-300">G</div>
+                        <div>
+                            <p class="font-semibold text-base text-red-700">Sarah M.</p>
+                            <p class="text-xs text-gray-500">Generous Giver</p>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="bg-white p-8 rounded-xl shadow-lg border-l-4 border-green-500">
+                    <p class="text-4xl mb-4 text-green-500 font-serif">“</p>
+                    <p class="italic text-gray-700 mb-6 leading-relaxed">"We received a beautiful set of children's books. It meant so much to us. My son was so excited. Thank you, The Giving Chain, for making our Christmas magical!"</p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-lg font-bold text-green-600 mr-4 border-2 border-green-300">R</div>
+                        <div>
+                            <p class="font-semibold text-base text-green-700">David T.</p>
+                            <p class="text-xs text-gray-500">Happy Recipient</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    
+<footer class="bg-red-900 text-white mt-24 p-6 text-center text-sm border-t-4 border-gold">
+        <div class="container mx-auto max-w-7xl">
+            &copy; <span id="current-year"></span> The Giving Chain. Making Spirits Bright! ✨
+        </div>
+    </footer>
+
+    
+<script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, addDoc, onSnapshot, collection, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // IMPORTANT: Global variables provided by the environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        
+        // Safely parse the Firebase configuration JSON string provided by the environment
+        let firebaseConfig = {};
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            try {
+                // If __firebase_config is a non-empty string, try to parse it
+                firebaseConfig = JSON.parse(__firebase_config);
+            } catch (e) {
+                console.error("Error parsing __firebase_config:", e);
+            }
+        }
+        
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let app, db, auth;
+        let userId = null;
+        let isAuthReady = false;
+
+        const authArea = document.getElementById('auth-area');
+        const userIdDisplay = document.getElementById('user-id-display');
+        const donationForm = document.getElementById('donation-form');
+        const formMessage = document.getElementById('form-message');
+        const joinUsBtn = document.getElementById('join-us-btn'); 
+
+        /**
+         * Renders the authentication status in the header.
+         * @param {Object} user - The Firebase User object.
+         */
+        function renderAuthStatus(user) {
+            authArea.innerHTML = ''; // Clear previous content
+            
+            if (user) {
+                const isAnon = user.isAnonymous;
+                userId = user.uid;
+                isAuthReady = true;
+                
+                const statusText = isAnon 
+                    ? `<span class="text-yellow-300 font-medium">Guest Donor</span>`
+                    : `<span class="text-yellow-300 font-medium">Verified Supporter</span>`;
+                
+                const html = `
+                    <div class="flex items-center space-x-2 bg-red-900/50 p-2 rounded-full pr-3 shadow-inner">
+                        <span class="text-xl">${isAnon ? '👤' : '⭐'}</span>
+                        ${statusText}
+                    </div>
+                `;
+                authArea.innerHTML = html;
+                userIdDisplay.textContent = `Current User ID: ${userId}`;
+                
+            } else {
+                // This state should only be brief during load, as we immediately sign in.
+                authArea.innerHTML = '<span class="text-sm font-semibold text-yellow-300">Connecting...</span>';
+                userIdDisplay.textContent = 'Current User ID: N/A';
+                isAuthReady = false;
+            }
+        }
+
+        /**
+         * Initializes Firebase and handles authentication.
+         */
+        async function initializeFirebase() {
+            try {
+                // --- ROBUST CONFIG CHECK ---
+                if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+                    console.warn("Firebase configuration is incomplete or missing. Falling back to offline mode.");
+                    // Set a fallback state to prevent subsequent code from blocking, but with a neutral status.
+                    isAuthReady = true;
+                    userId = 'FALLBACK_GUEST';
+                    authArea.innerHTML = '<span class="text-sm font-semibold text-yellow-300">Offline Mode 🌐</span>';
+                    userIdDisplay.textContent = `Current User ID: Not Available`;
+                    return; // Exit initialization gracefully
+                }
+                // --- END ROBUST CONFIG CHECK ---
+
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                
+                // Use onAuthStateChanged to react to sign-in/out events
+                onAuthStateChanged(auth, (user) => {
+                    renderAuthStatus(user);
+                });
+
+                // Attempt to sign in directly
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                
+            } catch (error) {
+                console.error("Firebase Initialization/Authentication Error:", error);
+                // Instead of displaying error, display a neutral status message
+                authArea.innerHTML = '<span class="text-sm font-semibold text-yellow-300">Connection Failed 🔌</span>';
+                userIdDisplay.textContent = `Current User ID: Not Available (Offline Mode)`;
+                isAuthReady = false;
+            }
+        }
+        
+        /**
+         * Returns the public collection path for this application.
+         */
+        function getPublicCollectionPath(collectionName) {
+            return `artifacts/${appId}/public/data/${collectionName}`;
+        }
+
+        /**
+         * Handles the submission of the donation form.
+         * @param {Event} e - The form submission event.
+         */
+        async function handleDonationSubmit(e) {
+            e.preventDefault();
+
+            if (!isAuthReady || !userId || userId === 'FALLBACK_GUEST') {
+                displayFormMessage("Authentication not ready. Please wait a moment or refresh. ⏳", 'text-red-600');
+                return;
+            }
+
+            const itemName = document.getElementById('item-name').value.trim();
+            const category = document.getElementById('category').value;
+            const description = document.getElementById('description').value.trim();
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (!itemName || !category || !description) {
+                displayFormMessage("Please fill in all the gift details! 📝", 'text-red-600');
+                return;
+            }
+
+            submitBtn.textContent = 'Wrapping up your gift...';
+            submitBtn.disabled = true;
+
+            const newItem = {
+                itemName,
+                category,
+                description,
+                donorId: userId, // Link item to the authenticated user
+                timestamp: serverTimestamp(),
+            };
+
+            try {
+                const donationsRef = collection(db, getPublicCollectionPath('donations'));
+                await addDoc(donationsRef, newItem);
+
+                displayFormMessage("Your generous gift has been listed! Thank you! 🎉", 'text-green-600');
+                donationForm.reset();
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                displayFormMessage(`Oh no! Failed to list your gift: ${error.message} 🙁`, 'text-red-600');
+            } finally {
+                submitBtn.textContent = 'Spread Christmas Cheer!';
+                submitBtn.disabled = false;
+            }
+        }
+
+        /**
+         * Displays a temporary message above the form button.
+         * @param {string} message - The message to display.
+         * @param {string} className - Tailwind class for styling (e.g., 'text-red-500').
+         */
+        function displayFormMessage(message, className) {
+            formMessage.textContent = message;
+            formMessage.className = `text-center text-base mt-3 font-semibold ${className}`;
+            formMessage.classList.remove('hidden');
+            setTimeout(() => {
+                formMessage.classList.add('hidden');
+            }, 7000); // Longer display for festive messages
+        }
+
+        // --- Snowfall Effect Logic ---
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.animationDuration = Math.random() * 3 + 4 + 's'; // 4 to 7 seconds, slower fall
+            snowflake.style.animationDelay = Math.random() * 4 + 's';
+            snowflake.style.width = Math.random() * 3 + 1 + 'px'; // 1 to 4px, smaller snowflakes
+            snowflake.style.height = snowflake.style.width;
+            document.querySelector('.snow').appendChild(snowflake);
+
+            snowflake.addEventListener('animationend', () => {
+                snowflake.remove();
+                // To keep snow falling indefinitely
+                createSnowflake();
+            });
+        }
+
+        function initSnowfall() {
+            for (let i = 0; i < 70; i++) { // Increased number of snowflakes
+                createSnowflake();
+            }
+        }
+
+        // Set current year in footer
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // Attach event listeners
+        donationForm.addEventListener('submit', handleDonationSubmit);
+
+        // Join Us button listener for smooth scrolling to the Community Cheer section
+        joinUsBtn.addEventListener('click', () => {
+            const communitySection = document.getElementById('community-section');
+            if (communitySection) {
+                communitySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+        
+        // Start the application and snowfall
+        initializeFirebase();
+        initSnowfall();
+
+    </script>
+</body>
+</html>
